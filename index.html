@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#79B828">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BKK Rail">
+<title>BKK Rail</title>
+<link rel="icon" id="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2379B828'/%3E%3Crect x='16' y='12' width='32' height='34' rx='8' fill='white'/%3E%3Crect x='21' y='18' width='22' height='11' rx='2' fill='%2379B828'/%3E%3Ccircle cx='24' cy='38' r='2.5' fill='%2379B828'/%3E%3Ccircle cx='40' cy='38' r='2.5' fill='%2379B828'/%3E%3Cpath d='M22 52l5-6M42 52l-5-6' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2379B828'/%3E%3C/svg%3E">
+<link rel="manifest" id="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22BKK%20Rail%22%2C%22display%22%3A%22standalone%22%7D">
+<style>
+:root{
+  --accent:#79B828; --on-accent:#fff;
+  --bg:#f3f5f7; --card:#fff; --text:#14181c; --muted:#6a737d; --border:#e1e5e9; --chip:#eef1f4;
+  --warn:#b45309; --warn-bg:#fef3c7; --ok:#15803d; --bad:#b91c1c;
+  --r:16px;
+}
+[data-theme="dark"]{
+  --bg:#0e1114; --card:#181c21; --text:#eef1f4; --muted:#9aa4af; --border:#272d34; --chip:#222830;
+  --warn:#fcd34d; --warn-bg:#3a2f0b; --ok:#4ade80; --bad:#f87171;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--on-accent);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;transition:background .3s}
+header h1{font-size:1.1rem;margin:0;flex:1;letter-spacing:.2px}
+header .ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:1.1rem;color:inherit}
+main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto}
+section{display:none}
+section.on{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;font-weight:700}
+.muted{color:var(--muted);font-size:.85rem}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px;color:#fff;white-space:nowrap}
+.badge.y{color:#111}
+.chip{display:inline-block;font-size:.78rem;padding:4px 10px;border-radius:99px;background:var(--chip)}
+.chip.ok{color:var(--ok)} .chip.bad{color:var(--bad)}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:.85rem;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;transition:background .3s}
+.btn.ghost{background:var(--chip);color:var(--text)}
+.field{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;border-radius:14px;background:var(--chip);border:2px solid transparent}
+.field:active{border-color:var(--accent)}
+.field small{display:block;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em}
+.field b{font-size:1.05rem}
+.near{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.near button{background:var(--chip);border-radius:14px;padding:10px;text-align:left;border:2px solid transparent;min-width:0}
+.near button.sel{border-color:var(--accent)}
+.near .sys{font-size:.7rem;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.near .nm{font-weight:700;font-size:.92rem;line-height:1.2;margin:3px 0;overflow-wrap:anywhere}
+.near .ds{font-size:.78rem;color:var(--muted)}
+.lineh{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+.lineh:first-of-type{margin-top:4px}
+.dir{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.dir .to{font-size:.85rem;flex:1;min-width:0}
+.dir .to b{display:block;font-size:.95rem}
+.big{font-size:2.3rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-align:right}
+.big small{font-size:.9rem;font-weight:600;color:var(--muted);margin-left:2px}
+.next{font-size:.8rem;color:var(--muted);text-align:right;margin-top:3px}
+.stars{font-size:1.5rem;padding:4px 8px;color:var(--muted)}
+.stars.on{color:#f5b301}
+.title{font-size:1.4rem;font-weight:800;line-height:1.15}
+.exits li{margin:6px 0}
+.exits{padding-left:20px;margin:0}
+.swapwrap{position:relative;display:grid;gap:8px}
+.swap{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:1.3rem;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:1}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:6px}
+.kpis div{background:var(--chip);border-radius:14px;padding:12px 4px}
+.kpis b{display:block;font-size:1.9rem;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpis span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.steps{margin:14px 0 4px}
+.step{display:flex;gap:12px}
+.rail{display:flex;flex-direction:column;align-items:center;width:14px;flex:none}
+.rail i{width:14px;height:14px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--c,#999);background:var(--c,#999)}
+.rail s{flex:1;width:5px;background:var(--c,#999);margin:2px 0;border-radius:3px}
+.rail s.walk{background:repeating-linear-gradient(var(--muted) 0 4px,transparent 4px 8px);width:3px}
+.step .txt{padding-bottom:14px;flex:1;min-width:0}
+.step .txt b{display:block}
+.pay{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:.85rem;margin-top:8px}
+.pay div+div{margin-top:5px}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--border);width:100%;text-align:left}
+.item:first-of-type{border-top:0}
+.x{color:var(--muted);padding:6px 10px;font-size:1.1rem}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;font-size:.72rem;font-weight:700;color:var(--muted)}
+nav button span{font-size:1.3rem;line-height:1}
+nav button.on{color:var(--on-accent);background:var(--accent);transition:background .3s}
+#picker{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
+#picker.on{display:flex}
+#picker .top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:var(--card);border-bottom:1px solid var(--border)}
+#picker input{flex:1;padding:12px 14px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--text);font:inherit;outline:none}
+#picker input:focus{border-color:var(--accent)}
+#picker .list{overflow:auto;padding:4px 14px calc(20px + env(safe-area-inset-bottom));flex:1}
+.dots{display:flex;gap:3px}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.foot{font-size:.74rem;color:var(--muted);text-align:center;margin:6px 10px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">BKK Rail</h1>
+  <button class="ic" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
+</header>
+<main>
+  <section id="tab-home" class="on"></section>
+  <section id="tab-route"></section>
+  <section id="tab-saved"></section>
+</main>
+<nav>
+  <button data-tab="home" class="on"><span>📍</span>Nearby</button>
+  <button data-tab="route"><span>🧭</span>Route</button>
+  <button data-tab="saved"><span>⭐</span>Saved</button>
+</nav>
+<div id="picker">
+  <div class="top"><input id="q" type="search" placeholder="Search station or line…" autocomplete="off"><button class="x" id="pClose" aria-label="Close">✕</button></div>
+  <div class="list" id="plist"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   1. DATA  — lines, stations, links, exits
+   Coordinates are approximate (central stations ~±100 m, outer
+   extensions ~±300 m). Edit RAW to refine. Station rows: id|name|lat|lng
+   A row with only an id re-uses a station already defined (interchange).
+   hw = headway minutes [peak, off-peak, late]. spd km/h, dwell min/stop.
+   ===================================================================== */
+const LINES = {
+  sukh:  {name:'BTS Sukhumvit', sys:'BTS', color:'#79B828', open:'05:15', close:'24:00', hw:[3,6,8],   spd:38, dwell:.4},
+  silom: {name:'BTS Silom',     sys:'BTS', color:'#006B54', open:'05:15', close:'24:00', hw:[3,6,8],   spd:38, dwell:.4},
+  blue:  {name:'MRT Blue',      sys:'MRT', color:'#24539E', open:'05:30', close:'24:00', hw:[4,6,8],   spd:36, dwell:.5},
+  yellow:{name:'MRT Yellow',    sys:'MRT', color:'#F7D117', open:'06:00', close:'24:00', hw:[5,7,8],   spd:38, dwell:.4},
+  purple:{name:'MRT Purple',    sys:'MRT', color:'#8E3C93', open:'05:30', close:'24:00', hw:[5,8,10],  spd:40, dwell:.5},
+  pink:  {name:'MRT Pink',      sys:'MRT', color:'#F27B9B', open:'06:00', close:'24:00', hw:[5,8,10],  spd:38, dwell:.4}, // reserved: add stations to RAW.pink to enable
+  arl:   {name:'ARL City Line', sys:'ARL', color:'#B11F24', open:'05:30', close:'24:00', hw:[10,12,15],spd:55, dwell:.6}
+};
+
+const RAW = {
+sukh:`khukhot|Khu Khot|13.9560|100.6378
+ykpa|Yaek Kor Por Aor|13.9400|100.6290
+bahosp|Bhumibol Adulyadej Hospital|13.9300|100.6235
+rtafm|Royal Thai Air Force Museum|13.9215|100.6188
+saphanmai|Saphan Mai|13.9140|100.6147
+saiyud|Sai Yud|13.9060|100.6103
+pyt59|Phahon Yothin 59|13.8985|100.6062
+wpsm|Wat Phra Sri Mahathat|13.8885|100.6007
+inf11|11th Infantry Regiment|13.8785|100.5952
+bangbua|Bang Bua|13.8680|100.5894
+rfd|Royal Forest Department|13.8585|100.5842
+kasetsart|Kasetsart University|13.8490|100.5790
+senanikom|Senanikom|13.8432|100.5758
+ratchayothin|Ratchayothin|13.8332|100.5703
+pyt24|Phahon Yothin 24|13.8252|100.5659
+halat|Ha Yaek Lat Phrao|13.8160|100.5608
+mochit|Mo Chit|13.8027|100.5538
+saphankhwai|Saphan Khwai|13.7938|100.5497
+ari|Ari|13.7798|100.5446
+sanampao|Sanam Pao|13.7720|100.5420
+victory|Victory Monument|13.7627|100.5373
+phayathai|Phaya Thai|13.7570|100.5337
+ratchathewi|Ratchathewi|13.7516|100.5317
+siam|Siam|13.7456|100.5341
+chitlom|Chit Lom|13.7440|100.5439
+phloenchit|Phloen Chit|13.7430|100.5490
+nana|Nana|13.7406|100.5553
+asok|Asok|13.7371|100.5604
+phromphong|Phrom Phong|13.7305|100.5697
+thonglo|Thong Lo|13.7243|100.5784
+ekkamai|Ekkamai|13.7197|100.5853
+phrakhanong|Phra Khanong|13.7152|100.5914
+onnut|On Nut|13.7057|100.6011
+bangchak|Bang Chak|13.6967|100.6053
+punnawithi|Punnawithi|13.6893|100.6091
+udomsuk|Udom Suk|13.6797|100.6090
+bangna|Bang Na|13.6679|100.6049
+bearing|Bearing|13.6613|100.6040
+samrong|Samrong|13.6460|100.5955
+puchao|Pu Chao|13.6342|100.5920
+changerawan|Chang Erawan|13.6180|100.5907
+rtna|Royal Thai Naval Academy|13.6070|100.5912
+paknam|Pak Nam|13.5953|100.5938
+srinakarin_b|Srinagarindra|13.5850|100.6008
+phraeksa|Phraek Sa|13.5764|100.6103
+sailuat|Sai Luat|13.5692|100.6214
+kheha|Kheha|13.5611|100.6322`,
+silom:`natstadium|National Stadium|13.7466|100.5290
+siam
+ratchadamri|Ratchadamri|13.7397|100.5399
+saladaeng|Sala Daeng|13.7286|100.5340
+chongnonsi|Chong Nonsi|13.7236|100.5297
+stlouis|St. Louis|13.7203|100.5264
+surasak|Surasak|13.7192|100.5214
+saphantaksin|Saphan Taksin|13.7186|100.5143
+krungthonburi|Krung Thon Buri|13.7208|100.5028
+wongwianyai|Wongwian Yai|13.7214|100.4953
+phonimit|Pho Nimit|13.7168|100.4869
+talatphlu|Talat Phlu|13.7146|100.4765
+wutthakat|Wutthakat|13.7132|100.4685
+bangwa_b|Bang Wa|13.7202|100.4571`,
+blue:`m_laksong|Lak Song|13.7113|100.3935
+m_bangkhae|Bang Khae|13.7111|100.4073
+m_phasicharoen|Phasi Charoen|13.7192|100.4361
+m_phetkasem48|Phetkasem 48|13.7167|100.4468
+m_bangwa|Bang Wa|13.7203|100.4573
+m_bangphai|Bang Phai|13.7215|100.4650
+m_thaphra|Tha Phra|13.7222|100.4745
+m_charan13|Charan 13|13.7333|100.4775
+m_faichai|Fai Chai|13.7425|100.4800
+m_bangkhunnon|Bang Khun Non|13.7512|100.4805
+m_bangyikhan|Bang Yi Khan|13.7635|100.4825
+m_sirindhorn|Sirindhorn|13.7745|100.4800
+m_bangphlat|Bang Phlat|13.7920|100.4845
+m_bango|Bang O|13.8010|100.4975
+m_bangpho|Bang Pho|13.8100|100.5160
+m_taopoon|Tao Poon|13.8063|100.5305
+m_bangsue|Bang Sue|13.8060|100.5370
+m_kamphaengphet|Kamphaeng Phet|13.7983|100.5470
+m_chatuchak|Chatuchak Park|13.8029|100.5537
+m_phahonyothin|Phahon Yothin|13.8137|100.5612
+m_latphrao|Lat Phrao|13.8061|100.5732
+m_ratchadaphisek|Ratchadaphisek|13.7974|100.5741
+m_sutthisan|Sutthisan|13.7890|100.5740
+m_huaikhwang|Huai Khwang|13.7786|100.5736
+m_thaicc|Thailand Cultural Centre|13.7660|100.5694
+m_rama9|Phra Ram 9|13.7582|100.5655
+m_phetchaburi|Phetchaburi|13.7497|100.5611
+m_sukhumvit|Sukhumvit|13.7375|100.5610
+m_qsncc|Queen Sirikit National Convention Centre|13.7227|100.5601
+m_khlongtoei|Khlong Toei|13.7222|100.5535
+m_lumphini|Lumphini|13.7255|100.5455
+m_silom|Si Lom|13.7295|100.5373
+m_samyan|Sam Yan|13.7327|100.5294
+m_hualamphong|Hua Lamphong|13.7378|100.5171
+m_wangmangkon|Wat Mangkon|13.7432|100.5100
+m_samyot|Sam Yot|13.7440|100.5030
+m_sanamchai|Sanam Chai|13.7432|100.4963
+m_itsaraphap|Itsaraphap|13.7385|100.4875
+m_thaphra`,
+purple:`p_khlongbangphai|Khlong Bang Phai|13.8665|100.4005
+p_taladbangyai|Talad Bang Yai|13.8667|100.4100
+p_samyaekbangyai|Sam Yaek Bang Yai|13.8660|100.4147
+p_bangphlu|Bang Phlu|13.8638|100.4235
+p_bangrakyai|Bang Rak Yai|13.8607|100.4350
+p_bangraknoi|Bang Rak Noi Tha It|13.8582|100.4467
+p_saima|Sai Ma|13.8548|100.4580
+p_pnkbridge|Phra Nang Klao Bridge|13.8505|100.4820
+p_yaeknon1|Yaek Nonthaburi 1|13.8480|100.4935
+p_bangkrasor|Bang Krasor|13.8510|100.5045
+p_nontcivic|Nonthaburi Civic Center|13.8600|100.5120
+p_moph|Ministry of Public Health|13.8540|100.5250
+p_yaektiwanon|Yaek Tiwanon|13.8460|100.5315
+p_wongsawang|Wong Sawang|13.8290|100.5300
+p_bangson|Bang Son|13.8185|100.5285
+m_taopoon`,
+yellow:`y_latphrao|Lat Phrao|13.8062|100.5733
+y_phawana|Phawana|13.8020|100.5833
+y_chokchai4|Chok Chai 4|13.7977|100.5934
+y_lp71|Lat Phrao 71|13.7935|100.6034
+y_lp83|Lat Phrao 83|13.7892|100.6134
+y_mahatthai|Mahat Thai|13.7850|100.6234
+y_lp101|Lat Phrao 101|13.7807|100.6334
+y_bangkapi|Bang Kapi|13.7765|100.6435
+y_lamsali|Yaek Lam Sali|13.7640|100.6450
+y_sikritha|Si Kritha|13.7540|100.6455
+y_huamak|Hua Mak|13.7430|100.6465
+y_kalantan|Kalantan|13.7309|100.6479
+y_sinut|Si Nut|13.7188|100.6493
+y_srinakarin38|Srinagarindra 38|13.7067|100.6507
+y_suanluang|Suan Luang Rama IX|13.6946|100.6521
+y_siudom|Si Udom|13.6825|100.6535
+y_siiam|Si Iam|13.6704|100.6549
+y_silasalle|Si La Salle|13.6583|100.6563
+y_sibearing|Si Bearing|13.6462|100.6577
+y_sidan|Si Dan|13.6340|100.6590
+y_sithepha|Si Thepha|13.6370|100.6360
+y_thipphawan|Thipphawan|13.6410|100.6150
+y_samrong|Samrong|13.6455|100.5960`,
+arl:`a_phayathai|Phaya Thai|13.7563|100.5348
+a_ratchaprarop|Ratchaprarop|13.7527|100.5415
+a_makkasan|Makkasan|13.7510|100.5608
+a_ramkhamhaeng|Ramkhamhaeng|13.7535|100.6020
+a_huamak|Hua Mak|13.7430|100.6465
+a_banthapchang|Ban Thap Chang|13.7232|100.7040
+a_latkrabang|Lat Krabang|13.7237|100.7510
+a_suvarnabhumi|Suvarnabhumi|13.6957|100.7500`,
+pink:``
+};
+
+/* Walking links between separate stations: [a, b, walking minutes] */
+const LINKS = [
+  ['asok','m_sukhumvit',5], ['saladaeng','m_silom',5], ['mochit','m_chatuchak',6],
+  ['mochit','m_kamphaengphet',10], ['bangwa_b','m_bangwa',5], ['phayathai','a_phayathai',4],
+  ['m_phetchaburi','a_makkasan',8], ['halat','m_phahonyothin',4], ['samrong','y_samrong',4],
+  ['y_huamak','a_huamak',6], ['m_latphrao','y_latphrao',4]
+];
+
+/* Key exits & landmarks (station id -> list) */
+const EXITS = {
+  siam:['Siam Paragon & Siam Discovery (skywalk)','Siam Center / Siam Square','MBK Center via skywalk (toward National Stadium)','Bus stops & taxis on Rama I Rd'],
+  chitlom:['CentralWorld via skywalk','Central Chidlom','Erawan Shrine & Grand Hyatt Erawan (short walk)'],
+  phloenchit:['Central Embassy (skywalk)','Ploenchit Rd bus stops','Wireless Rd embassies'],
+  nana:['Sukhumvit Soi 4 / Nana Plaza','Hotels & restaurants on Sukhumvit Rd'],
+  asok:['Terminal 21 (skywalk)','MRT Sukhumvit station (walkway)','Sukhumvit Soi 23','Exchange Tower'],
+  phromphong:['EmQuartier & The Emporium (skywalk)','Benjasiri Park','Sukhumvit Soi 24 & 39 restaurants'],
+  thonglo:['Soi Thong Lo (Soi 55) cafes & restaurants','J Avenue','Motorbike taxis on Soi 55'],
+  ekkamai:['Gateway Ekkamai','Eastern Bus Terminal (short walk)','Sukhumvit Soi 63'],
+  onnut:['Lotus\'s On Nut','On Nut market area','Bus & songthaew stops on Sukhumvit Rd'],
+  mochit:['Chatuchak Weekend Market (footbridge, ~5 min)','MRT Chatuchak Park (walkway)','Chatuchak Park','Bus & taxi hub for the Northern Bus Terminal'],
+  victory:['Victory Monument bus & van hub','Skywalk to Victory Point','Boat-noodle alley (Soi Rangnam)'],
+  ari:['Soi Ari cafes & restaurants','Phahon Yothin Rd bus stops'],
+  phayathai:['ARL Phaya Thai (skywalk)','Phaya Thai Rd bus stops','Phaya Thai hospitals'],
+  ratchathewi:['Phetchaburi Rd bus stops','Pratunam area (~10 min walk)'],
+  natstadium:['MBK Center (skywalk)','Bangkok Art and Culture Centre (BACC)','Jim Thompson House (~5 min walk)','Chulalongkorn University (~10 min walk)'],
+  ratchadamri:['Erawan Shrine & Grand Hyatt Erawan','Central World (walk)','Lumphini Park (north gate, ~10 min)'],
+  saladaeng:['Silom Complex (direct skywalk)','MRT Si Lom (walkway)','Patpong Night Market (~5 min)','Lumphini Park (~10 min walk)'],
+  saphantaksin:['Sathorn Pier — Chao Phraya Express Boat','Free ICONSIAM shuttle boat from Sathorn Pier','Hotel shuttle boats'],
+  wongwianyai:['Wongwian Yai roundabout & market','Taksin Monument','Bus stops toward Thonburi'],
+  bangwa_b:['MRT Bang Wa (walkway)','Phetkasem Rd bus stops'],
+  bearing:['Sukhumvit Rd bus stops','Bearing Soi 107 area'],
+  m_sukhumvit:['BTS Asok (walkway)','Terminal 21 (via Asok)','Sukhumvit Soi 19'],
+  m_silom:['BTS Sala Daeng & Silom Complex','Patpong','Lumphini Park (~10 min walk)'],
+  m_lumphini:['Lumphini Park (across Rama IV Rd)','Silom & Sathorn offices'],
+  m_samyan:['Chulalongkorn University','Samyan Mitrtown','Sam Yan market'],
+  m_hualamphong:['Hua Lamphong Railway Station','Chinatown (~15 min walk)','Buses on Rama IV Rd'],
+  m_wangmangkon:['Chinatown / Yaowarat Road street food','Wat Mangkon Kamalawat temple'],
+  m_sanamchai:['Wat Pho (Reclining Buddha)','Grand Palace (~15 min walk)','Pak Khlong Talat flower market','Tha Tien pier (ferry to Wat Arun)'],
+  m_qsncc:['Queen Sirikit National Convention Centre','Benjakitti Park (~10 min walk)'],
+  m_phetchaburi:['ARL Makkasan (walkway, ~8 min)','Phetchaburi Rd bus stops','City Air Terminal (Makkasan)'],
+  m_rama9:['Central Rama 9','Fortune Town','Rama 9 Rd'],
+  m_thaicc:['Thailand Cultural Centre','Esplanade Ratchada','Ratchada food & night market area'],
+  m_huaikhwang:['Huai Khwang night market & street food','Ratchada–Huai Khwang bus stops'],
+  m_latphrao:['Lat Phrao intersection bus stops','Yellow Line Lat Phrao (walkway)'],
+  m_phahonyothin:['Central Ladprao','BTS Ha Yaek Lat Phrao (walkway)'],
+  halat:['Central Ladprao (skywalk)','MRT Phahon Yothin (walkway)'],
+  m_chatuchak:['Chatuchak Weekend Market','BTS Mo Chit (skywalk)','Chatuchak & Queen Sirikit Parks'],
+  m_kamphaengphet:['Chatuchak Weekend Market (Kamphaeng Phet 2 side)','Or Tor Kor fresh market'],
+  m_taopoon:['Tao Poon intersection bus stops','Purple Line platforms (same station)'],
+  a_makkasan:['MRT Phetchaburi (walkway)','City Air Terminal check-in','Asok-Montri Rd'],
+  a_ratchaprarop:['Pratunam Market (~5 min walk)','Baiyoke Tower II','Platinum Fashion Mall'],
+  a_phayathai:['BTS Phaya Thai (skywalk)','Phaya Thai Rd bus stops'],
+  a_huamak:['Yellow Line Hua Mak (walkway)','Hua Mak intersection bus stops'],
+  a_latkrabang:['KMITL campus','Songthaew & motorbike taxis in front'],
+  a_suvarnabhumi:['Suvarnabhumi Airport terminal','Public Transportation Center (bus, taxi)','Taxi & bus stops'],
+  y_latphrao:['MRT Blue Lat Phrao (walkway)','Lat Phrao Rd bus stops'],
+  y_huamak:['ARL Hua Mak (walkway)','Hua Mak intersection bus stops'],
+  y_samrong:['BTS Samrong (walkway)','Sukhumvit Rd bus stops']
+};
+
+/* Build station tables */
+const STN = {}, ARR = {};
+for (const lid in RAW) {
+  ARR[lid] = RAW[lid].trim() ? RAW[lid].trim().split('\n').map(function(row){
+    const p = row.trim().split('|'), id = p[0];
+    if (p.length > 1 && !STN[id]) STN[id] = {id:id, name:p[1], lat:+p[2], lng:+p[3], lines:[]};
+    if (!STN[id]) throw new Error('Unknown station ' + id);
+    if (STN[id].lines.indexOf(lid) < 0) STN[id].lines.push(lid);
+    return id;
+  }) : [];
+}
+const IDS = Object.keys(STN);
+/* Display label (adds system when two stations share a name) */
+(function(){
+  const cnt = {};
+  IDS.forEach(function(i){cnt[STN[i].name] = (cnt[STN[i].name]||0)+1;});
+  IDS.forEach(function(i){
+    const s = STN[i]; s.sys = LINES[s.lines[0]].sys;
+    s.label = cnt[s.name] > 1 ? s.name + ' (' + s.sys + ')' : s.name;
+  });
+})();
+const sysOf = function(id){return STN[id].sys;};
+const primaryLine = function(id){return STN[id].lines[0];};
+
+/* =====================================================================
+   2. HELPERS
+   ===================================================================== */
+const $ = function(s,r){return (r||document).querySelector(s);};
+const ls = {
+  get:function(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+function hav(a,b,c,d){
+  const R=6371000,r=Math.PI/180,dl=(c-a)*r,dn=(d-b)*r;
+  const x=Math.sin(dl/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dn/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+const fmtDist = function(m){return m<1000 ? (Math.round(m/10)*10)+' m' : (m/1000).toFixed(m<10000?1:0)+' km';};
+const walkMin = function(m){return Math.max(1,Math.round(m*1.25/80));}; // ~4.8 km/h + 25% street detour
+const toSec = function(t){const p=t.split(':');return (+p[0])*3600+(+p[1])*60;};
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function bkkNow(){
+  const f = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hourCycle:'h23',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const o = {}; f.formatToParts(new Date()).forEach(function(p){o[p.type]=p.value;});
+  return {sec:(+o.hour)*3600+(+o.minute)*60+(+o.second), weekend:(o.weekday==='Sat'||o.weekday==='Sun')};
+}
+const hhmm = function(s){s%=86400;return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0');};
+function lum(hex){const n=parseInt(hex.slice(1),16),f=function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+  return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255);}
+const isLight = function(hex){return lum(hex)>.4;};
+const badge = function(lid){const L=LINES[lid];return '<span class="badge'+(isLight(L.color)?' y':'')+'" style="background:'+L.color+'">'+L.name+'</span>';};
+const dots = function(id){return '<span class="dots">'+STN[id].lines.map(function(l){return '<i class="dot" style="background:'+LINES[l].color+'"></i>';}).join('')+'</span>';};
+
+/* =====================================================================
+   3. SCHEDULE  — swap arrivals() for a real API later.
+   Contract: arrivals(stationId, lineId, dirIndex, nowSec, weekend)
+             -> {next:[secondsUntilTrain,...]}   (empty when closed)
+   ===================================================================== */
+function headway(lid, sec, weekend){
+  const h=sec/3600, w=LINES[lid].hw;
+  if(!weekend && ((h>=7&&h<9.5)||(h>=16.5&&h<20))) return w[0];
+  if(h>=22||h<6.5) return w[2];
+  return w[1];
+}
+function arrivals(id, lid, dir, now, weekend){
+  const L=LINES[lid], open=toSec(L.open), close=toSec(L.close);
+  let t = open + (hash(id+lid+dir) % (headway(lid,open,weekend)*60));
+  const out=[];
+  while(t<close && out.length<3){
+    if(t>=now) out.push(t-now);
+    t += headway(lid,t,weekend)*60;
+  }
+  return {next:out};
+}
+function lineStatus(lid, now){
+  const L=LINES[lid], open=toSec(L.open), close=toSec(L.close);
+  if(now<open||now>=close) return {open:false, text:'Closed · opens '+L.open};
+  const left=Math.ceil((close-now)/60);
+  if(left<=30) return {open:true, warn:true, text:'Last trains around '+hhmm(close)+' ('+left+' min left)'};
+  return {open:true, text:'Open · '+L.open+'–'+hhmm(close)};
+}
+/* Directions served at a station on a line */
+function dirsFor(lid, id){
+  const a=ARR[lid], i=a.indexOf(id), last=a.length-1, nm=function(x){return STN[x].name;};
+  if(lid==='blue'){
+    const tp=a.indexOf('m_thaphra');
+    if(id==='m_thaphra') return ['Lak Song','Loop via Bang Sue','Loop via Hua Lamphong'];
+    if(i<tp) return i>0 ? ['Lak Song','Tha Phra / loop'] : ['Tha Phra / loop'];
+    return ['Tha Phra via Bang Sue','Tha Phra via Hua Lamphong'];
+  }
+  const o=[]; if(i>0)o.push(nm(a[0])); if(i<last)o.push(nm(a[last])); return o;
+}
+
+/* =====================================================================
+   4. ROUTING + FARES
+   ===================================================================== */
+const XSAME = 3;                       // minutes to change platform in same station
+const ADJ = {};
+function addEdge(a,b,w,type){(ADJ[a]=ADJ[a]||[]).push({to:b,w:w,type:type});}
+(function build(){
+  for(const lid in ARR){
+    const a=ARR[lid], L=LINES[lid];
+    for(let i=0;i<a.length-1;i++){
+      const A=STN[a[i]],B=STN[a[i+1]];
+      const w=hav(A.lat,A.lng,B.lat,B.lng)*1.15/1000/L.spd*60+L.dwell;
+      addEdge(a[i]+'|'+lid,a[i+1]+'|'+lid,w,'ride');
+      addEdge(a[i+1]+'|'+lid,a[i]+'|'+lid,w,'ride');
+    }
+  }
+  IDS.forEach(function(id){
+    const ls_=STN[id].lines;
+    ls_.forEach(function(x){ls_.forEach(function(y){
+      if(x!==y) addEdge(id+'|'+x,id+'|'+y,XSAME+LINES[y].hw[1]/2,'change');
+    });});
+  });
+  LINKS.forEach(function(k){
+    [[k[0],k[1]],[k[1],k[0]]].forEach(function(p){
+      STN[p[0]].lines.forEach(function(x){STN[p[1]].lines.forEach(function(y){
+        addEdge(p[0]+'|'+x,p[1]+'|'+y,k[2]+LINES[y].hw[1]/2,'walk');
+      });});
+    });
+  });
+})();
+
+function findRoute(a,b){
+  const dist={},prev={},done={};let pq=[],end=null;
+  STN[a].lines.forEach(function(l){const k=a+'|'+l;dist[k]=0;pq.push([0,k]);});
+  while(pq.length){
+    pq.sort(function(x,y){return x[0]-y[0];});
+    const cur=pq.shift(),d=cur[0],k=cur[1];
+    if(done[k])continue; done[k]=1;
+    if(k.split('|')[0]===b){end=k;break;}
+    (ADJ[k]||[]).forEach(function(e){
+      const nd=d+e.w;
+      if(dist[e.to]===undefined||nd<dist[e.to]){dist[e.to]=nd;prev[e.to]={from:k,type:e.type,w:e.w};pq.push([nd,e.to]);}
+    });
+  }
+  if(!end) return null;
+  const seq=[];let k=end;
+  while(k){seq.unshift({key:k,via:prev[k]});k=prev[k]?prev[k].from:null;}
+  /* group into legs + transfers */
+  const legs=[],xfers=[];
+  let leg=null;
+  seq.forEach(function(s,i){
+    const p=s.key.split('|'),id=p[0],lid=p[1];
+    if(i===0){leg={line:lid,ids:[id],mins:0};return;}
+    if(s.via.type==='ride'){leg.ids.push(id);leg.mins+=s.via.w;}
+    else{
+      legs.push(leg);
+      xfers.push({type:s.via.type,from:leg.ids[leg.ids.length-1],to:id,mins:s.via.w,toLine:lid});
+      leg={line:lid,ids:[id],mins:0};
+    }
+  });
+  legs.push(leg);
+  /* drop zero-stop legs (a start/end platform choice or a change followed by a walk) */
+  for(let i=0;i<legs.length&&legs.length>1;){
+    if(legs[i].ids.length>1){i++;continue;}
+    if(i===0){if(xfers[0].type==='change'){legs.shift();xfers.shift();}else i++;}
+    else if(i===legs.length-1){if(xfers[i-1].type==='change'){legs.pop();xfers.pop();}else i++;}
+    else{
+      const a=xfers[i-1],b=xfers[i];
+      xfers.splice(i-1,2,{type:b.type==='walk'||a.type==='walk'?'walk':'change',from:a.from,to:b.to,mins:a.mins+b.mins,toLine:b.toLine});
+      legs.splice(i,1);
+    }
+  }
+  return {legs:legs,xfers:xfers,total:dist[end]};
+}
+
+const FARE = {
+  BTS:function(h){return [17,25,28,31,34,37,40,43,47][Math.min(h,9)-1];},
+  BLUE:function(h){return [17,19,22,24,27,29,32,34,37,39,41,43][Math.min(h,12)-1];},
+  PURPLE:function(h){return [14,17,20,23,25,28,31,34,36,39,42][Math.min(h,11)-1];},
+  YELLOW:function(h){return Math.min(45,Math.round(15+(h-1)*1.43));},
+  PINK:function(h){return Math.min(45,Math.round(15+(h-1)*1.43));},
+  ARL:function(h){return Math.min(45,15+(Math.min(h,7)-1)*5);}
+};
+const FGROUP = {sukh:'BTS',silom:'BTS',blue:'BLUE',purple:'PURPLE',yellow:'YELLOW',pink:'PINK',arl:'ARL'};
+const PAY = {
+  BTS:'BTS: Single Journey Ticket — buy at the machine (coins/notes) or counter; PromptPay QR where offered.',
+  BLUE:'MRT Blue: Single Journey Token — cash at the machine; QR payment at many machines.',
+  PURPLE:'MRT Purple: Single Journey Ticket — cash at the machine or counter.',
+  YELLOW:'MRT Yellow: Single Journey Ticket — cash or QR at the machine.',
+  PINK:'MRT Pink: Single Journey Ticket — cash or QR at the machine.',
+  ARL:'ARL: Single Journey Token — cash at the machine or counter.'
+};
+function computeFare(r){
+  const segs=[];
+  r.legs.forEach(function(l,i){
+    const hops=l.ids.length-1,g=FGROUP[l.line];
+    const prevSeg=segs[segs.length-1];
+    if(prevSeg && prevSeg.g===g && r.xfers[i-1].type==='change') prevSeg.hops+=hops;
+    else segs.push({g:g,hops:hops});
+  });
+  let total=0;
+  segs.forEach(function(s){s.fare=s.hops>0?FARE[s.g](s.hops):0;total+=s.fare;});
+  return {segs:segs,total:total};
+}
+const GNAME={BTS:'BTS',BLUE:'MRT Blue',PURPLE:'MRT Purple',YELLOW:'MRT Yellow',PINK:'MRT Pink',ARL:'ARL'};
+
+/* =====================================================================
+   5. STATE
+   ===================================================================== */
+const S = {
+  tab:'home', pos:null, acc:null, geo:'idle', sel:ls.get('sel',null), manual:ls.get('manual',false),
+  from:ls.get('from',null), to:ls.get('to',null),
+  favs:ls.get('favs',[]).filter(function(i){return STN[i];}),
+  recents:ls.get('recents',[]).filter(function(r){return STN[r.f]&&STN[r.t];}),
+  theme:ls.get('theme',null) || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')
+};
+if(S.sel && !STN[S.sel]) S.sel=null;
+if(S.from && !STN[S.from]) S.from=null;
+if(S.to && !STN[S.to]) S.to=null;
+const LIVE_MAP='https://bkkskytrain.online/maps#lang=en';
+
+/* Nearest station per system */
+function nearest(){
+  if(!S.pos) return null;
+  const best={};
+  IDS.forEach(function(id){
+    const d=hav(S.pos.lat,S.pos.lng,STN[id].lat,STN[id].lng),s=STN[id].sys;
+    if(!best[s]||d<best[s].d) best[s]={id:id,d:d};
+  });
+  return best;
+}
+function nearestOverall(){
+  const n=nearest();if(!n)return null;
+  let b=null;for(const k in n) if(!b||n[k].d<b.d) b=n[k];
+  return b;
+}
+
+/* =====================================================================
+   6. THEME / ACCENT / PWA
+   ===================================================================== */
+let accent='#79B828';
+function setAccent(hex){
+  accent=hex;
+  const r=document.documentElement.style;
+  r.setProperty('--accent',hex);
+  r.setProperty('--on-accent',isLight(hex)?'#111':'#fff');
+  syncChrome();
+}
+function syncChrome(){
+  document.documentElement.setAttribute('data-theme',S.theme);
+  $('#themeBtn').textContent=S.theme==='dark'?'☀️':'🌙';
+  $('meta[name=theme-color]').setAttribute('content',accent);
+}
+function makeIcon(size,color){
+  const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),u=size/64;
+  g.fillStyle=color;g.fillRect(0,0,size,size);
+  g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(16*u,12*u,32*u,34*u,8*u):g.rect(16*u,12*u,32*u,34*u);g.fill();
+  g.fillStyle=color;g.fillRect(21*u,18*u,22*u,11*u);
+  g.beginPath();g.arc(24*u,38*u,2.5*u,0,7);g.fill();g.beginPath();g.arc(40*u,38*u,2.5*u,0,7);g.fill();
+  g.strokeStyle='#fff';g.lineWidth=4*u;g.lineCap='round';g.beginPath();g.moveTo(22*u,52*u);g.lineTo(27*u,46*u);g.moveTo(42*u,52*u);g.lineTo(37*u,46*u);g.stroke();
+  return c.toDataURL('image/png');
+}
+function setupPWA(){
+  try{
+    const i192=makeIcon(192,'#79B828'),i512=makeIcon(512,'#79B828');
+    $('#touch-icon').href=makeIcon(180,'#79B828');
+    const m={name:'BKK Rail',short_name:'BKK Rail',description:'Bangkok BTS, MRT & ARL — nearest station, arrivals, route & fare',
+      start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^\/]*$/,''),display:'standalone',orientation:'portrait',
+      background_color:'#0e1114',theme_color:'#79B828',
+      icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'}]};
+    $('#manifest').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+  }catch(e){}
+}
+
+/* =====================================================================
+   7. RENDER
+   ===================================================================== */
+function arrivalsHTML(id){
+  const now=bkkNow(),out=[];
+  STN[id].lines.forEach(function(lid){
+    const st=lineStatus(lid,now.sec),dirs=dirsFor(lid,id);
+    out.push('<div class="lineh">'+badge(lid)+'<span class="chip '+(st.open?'ok':'bad')+'" style="margin-left:auto">'+(st.open?'● ':'')+(st.open?'Open':'Closed')+'</span></div>');
+    if(st.warn) out.push('<div class="warn">⚠️ '+st.text+'. Don\'t miss the last train.</div>');
+    else if(!st.open) out.push('<div class="muted">'+st.text+'</div>');
+    else out.push('<div class="muted">'+st.text+'</div>');
+    dirs.forEach(function(d,di){
+      const a=arrivals(id,lid,di,now.sec,now.weekend).next;
+      const fmt=function(s){return s<60?'Due':Math.floor(s/60)+' min';};
+      let big='—',nx='';
+      if(a.length){
+        big=a[0]<60?'Due':'<span>'+Math.floor(a[0]/60)+'</span><small>min</small>';
+        nx=a.slice(1).map(function(s){return fmt(s);}).join(' · ');
+      }
+      out.push('<div class="dir"><div class="to"><span class="muted">Toward</span><b>'+d+'</b></div><div><div class="big">'+big+'</div><div class="next">'+(nx?'then '+nx:'')+'</div></div></div>');
+    });
+  });
+  return out.join('');
+}
+function renderHome(){
+  const el=$('#tab-home'),n=nearest(),id=S.sel;
+  let geoMsg='';
+  if(S.geo==='wait')geoMsg='Finding your location…';
+  else if(S.geo==='denied')geoMsg='Location is off. Allow it in Chrome site settings, or pick a station below.';
+  else if(S.geo==='unsupported')geoMsg='Location not supported on this device.';
+  else if(S.geo==='insecure')geoMsg='Location does not work when the file is opened from your phone storage. Host it on an https:// link (e.g. GitHub Pages) and open that link.';
+  else if(S.geo==='ok')geoMsg='Location found'+(S.acc?' (±'+Math.round(S.acc)+' m)':'');
+  let h='<div class="card"><div class="row"><h2 class="grow" style="margin:0">Nearest stations</h2><button class="chip" data-act="locate">⟳ Refresh</button></div>';
+  if(n){
+    h+='<div class="near" style="margin-top:10px">';
+    ['BTS','MRT','ARL'].forEach(function(sy){
+      const x=n[sy];if(!x){h+='<button disabled><div class="sys">'+sy+'</div><div class="ds">—</div></button>';return;}
+      h+='<button data-act="pick" data-id="'+x.id+'" class="'+(S.sel===x.id?'sel':'')+'"><div class="sys">'+sy+'</div><div class="nm">'+STN[x.id].name+'</div><div class="ds">'+fmtDist(x.d)+'<br>🚶 '+walkMin(x.d)+' min</div></button>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="muted" style="margin-top:10px">'+geoMsg+'</div></div>';
+  h+='<button class="field" data-act="choose" style="margin-bottom:12px"><span class="grow"><small>Station</small><b>'+(id?STN[id].label:'Choose a station')+'</b></span><span>▾</span></button>';
+  if(id){
+    const fav=S.favs.indexOf(id)>=0,dd=S.pos?hav(S.pos.lat,S.pos.lng,STN[id].lat,STN[id].lng):null;
+    h+='<div class="card"><div class="row"><div class="grow"><div class="title">'+STN[id].label+'</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+STN[id].lines.map(badge).join('')+'</div>'+
+       (dd!=null?'<div class="muted" style="margin-top:6px">'+fmtDist(dd)+' away · 🚶 '+walkMin(dd)+' min</div>':'')+
+       '</div><button class="stars'+(fav?' on':'')+'" data-act="fav" aria-label="Favorite">'+(fav?'★':'☆')+'</button></div>'+
+       '<div id="arr">'+arrivalsHTML(id)+'</div>'+
+       '<div class="foot">Estimated from timetable patterns — not live tracking.</div>'+
+       '<a class="btn" style="margin-top:12px" href="'+LIVE_MAP+'" target="_blank" rel="noopener">🗺️ Open live train map</a>'+
+       '<div class="row" style="margin-top:8px"><button class="btn ghost" data-act="from">Route from here</button><button class="btn ghost" data-act="to">Route to here</button></div></div>';
+    const ex=EXITS[id];
+    h+='<div class="card"><h2>Key exits &amp; landmarks</h2>'+(ex?'<ul class="exits">'+ex.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>':'<div class="muted">No exit guide for this station yet. Follow the station signs for bus stops and malls.</div>')+'</div>';
+  }
+  el.innerHTML=h;
+}
+function walkStep(x,l){
+  const diff=sysOf(x.from)!==sysOf(x.to);
+  const txt=x.type==='walk'
+    ? '🚶 Walk from <b style="display:inline">'+STN[x.from].label+'</b> to <b style="display:inline">'+STN[x.to].label+'</b> (~'+Math.max(1,Math.round(x.mins-LINES[x.toLine].hw[1]/2))+' min). Exit the gates'+(diff?', buy a new ticket':'')+', then board '+LINES[x.toLine].name+'.'
+    : '🔁 Change at <b style="display:inline">'+STN[x.from].label+'</b>: follow signs to '+LINES[x.toLine].name+' platforms (~'+XSAME+' min). '+(FGROUP[l.line]===FGROUP[x.toLine]?'Stay inside the gates.':'');
+  return '<div class="step"><div class="rail" style="--c:'+LINES[x.toLine].color+'"><s class="walk"></s></div><div class="txt"><div class="muted" style="color:var(--text)">'+txt+'</div></div></div>';
+}
+function renderRoute(){
+  const el=$('#tab-route');
+  let h='<div class="swapwrap" style="margin-bottom:12px">'+
+    '<button class="field" data-act="rfrom"><span class="grow"><small>From</small><b>'+(S.from?STN[S.from].label:'Choose station')+'</b></span></button>'+
+    '<button class="field" data-act="rto"><span class="grow"><small>To</small><b>'+(S.to?STN[S.to].label:'Choose station')+'</b></span></button>'+
+    '<button class="swap" data-act="swap" aria-label="Swap">⇄</button></div>';
+  if(S.pos) h+='<button class="chip" data-act="fromnear" style="margin-bottom:12px">📍 Use nearest station as From</button>';
+  if(S.from&&S.to){
+    if(S.from===S.to) h+='<div class="card empty">Pick two different stations.</div>';
+    else{
+      const r=findRoute(S.from,S.to);
+      if(!r) h+='<div class="card empty">No route found.</div>';
+      else{
+        const f=computeFare(r),stops=r.legs.reduce(function(a,l){return a+l.ids.length-1;},0);
+        if(stops===0) h+='<div class="card empty">These stations are linked by a short walk (~'+Math.round(r.total-LINES[r.legs[0].line].hw[1]/2)+' min). No train needed.</div>';
+        else h+='<div class="card"><div class="kpis"><div><b>'+Math.round(r.total)+'</b><span>min</span></div><div><b>฿'+f.total+'</b><span>fare est.</span></div><div><b>'+stops+'</b><span>stops</span></div></div>'+
+           '<div class="muted" style="text-align:center">Includes transfer walking &amp; waiting. First wait not included.</div><div class="steps">';
+        r.legs.forEach(function(l,i){
+          const L=LINES[l.line],A=STN[l.ids[0]],B=STN[l.ids[l.ids.length-1]],a=ARR[l.line];
+          let toward='';
+          const hops0=l.ids.length-1;
+          if(hops0===0){if(i===r.legs.length-1)return;h+='<div class="step"><div class="rail" style="--c:'+L.color+'"><i></i>'+(r.xfers[i]?'<s class="walk"></s>':'')+'</div><div class="txt"><b>'+A.label+'</b>'+badge(l.line)+'</div></div>'+(r.xfers[i]?walkStep(r.xfers[i],l):'');return;}
+          if(l.line!=='blue'){const ia=a.indexOf(l.ids[0]),ib=a.indexOf(l.ids[l.ids.length-1]);toward=' toward <b style="display:inline">'+STN[ib>ia?a[a.length-1]:a[0]].name+'</b>';}
+          else toward=' — check the train destination board';
+          h+='<div class="step"><div class="rail" style="--c:'+L.color+'"><i></i><s></s></div><div class="txt"><b>'+A.label+'</b>'+badge(l.line)+
+             '<div class="muted" style="margin-top:4px">Ride'+toward+' · '+(l.ids.length-1)+' stop'+(l.ids.length-1===1?'':'s')+' · ~'+Math.round(l.mins)+' min</div></div></div>';
+          if(r.xfers[i]) h+=walkStep(r.xfers[i],l);
+        });
+        const e=r.legs[r.legs.length-1],E=STN[e.ids[e.ids.length-1]];
+        h+='<div class="step"><div class="rail" style="--c:'+LINES[e.line].color+'"><i></i></div><div class="txt"><b>'+E.label+'</b><span class="muted">Destination</span></div></div></div>';
+        h+='<div class="pay"><div><b>Fare breakdown</b></div>'+f.segs.filter(function(s){return s.hops>0;}).map(function(s){return '<div>'+GNAME[s.g]+': ฿'+s.fare+' ('+s.hops+' stop'+(s.hops===1?'':'s')+')</div>';}).join('')+
+           '<div><b>Payment tip</b></div>'+f.segs.filter(function(s){return s.hops>0;}).map(function(s){return '<div>'+PAY[s.g]+'</div>';}).join('')+
+           (f.segs.filter(function(s){return s.hops>0;}).length>1?'<div>Each operator needs its own ticket — buy the next one after you transfer.</div>':'')+
+           '<div class="muted">Fares are estimates; the machine shows the exact price. Check the extension sections (Mo Chit–Khu Khot, Bearing–Kheha) at the machine.</div></div>';
+        h+='<a class="btn" style="margin-top:12px" href="'+LIVE_MAP+'" target="_blank" rel="noopener">🗺️ Open live train map</a></div>';
+      }
+    }
+  } else h+='<div class="card empty">Choose From and To to see time, fare and transfers.</div>';
+  el.innerHTML=h;
+}
+function renderSaved(){
+  const el=$('#tab-saved');
+  let h='<div class="card"><h2>Favorite stations</h2>';
+  h+=S.favs.length?S.favs.map(function(id){
+    return '<div class="row"><button class="item grow" data-act="pick" data-id="'+id+'" data-go="home">'+dots(id)+'<span class="grow"><b>'+STN[id].label+'</b></span></button><button class="x" data-act="unfav" data-id="'+id+'" aria-label="Remove">✕</button></div>';
+  }).join(''):'<div class="muted">Tap ☆ on a station to save it here.</div>';
+  h+='</div><div class="card"><div class="row"><h2 class="grow" style="margin:0">Recent routes</h2>'+(S.recents.length?'<button class="chip" data-act="clear">Clear</button>':'')+'</div><div style="margin-top:8px">';
+  h+=S.recents.length?S.recents.map(function(r,i){
+    return '<div class="row"><button class="item grow" data-act="recent" data-i="'+i+'"><span class="grow"><b>'+STN[r.f].label+'</b> → <b>'+STN[r.t].label+'</b></span></button></div>';
+  }).join(''):'<div class="muted">Routes you look up will appear here.</div>';
+  h+='</div></div>';
+  el.innerHTML=h;
+}
+function render(){
+  if(S.tab==='home')renderHome();else if(S.tab==='route')renderRoute();else renderSaved();
+  let c='#79B828';
+  if(S.tab==='route'&&S.from&&S.to&&S.from!==S.to){const r=findRoute(S.from,S.to);if(r)c=LINES[r.legs[0].line].color;}
+  else if(S.tab==='route'&&S.from)c=LINES[primaryLine(S.from)].color;
+  else if(S.sel)c=LINES[primaryLine(S.sel)].color;
+  else { const n=nearestOverall();if(n)c=LINES[primaryLine(n.id)].color; }
+  setAccent(c);
+  const t=S.tab==='home'&&S.sel?STN[S.sel].name:'BKK Rail';$('#ttl').textContent=t;
+}
+function tickArrivals(){
+  const a=$('#arr');if(a&&S.tab==='home'&&S.sel&&!$('#picker').classList.contains('on'))a.innerHTML=arrivalsHTML(S.sel);
+}
+
+/* =====================================================================
+   8. PICKER
+   ===================================================================== */
+let pickCb=null;
+function openPicker(cb){
+  pickCb=cb;$('#picker').classList.add('on');$('#q').value='';drawList('');
+  setTimeout(function(){$('#q').focus();},50);
+}
+function closePicker(){$('#picker').classList.remove('on');pickCb=null;}
+function drawList(q){
+  q=q.trim().toLowerCase();
+  let ids=IDS.filter(function(id){
+    const s=STN[id];if(!q)return true;
+    return (s.label+' '+s.lines.map(function(l){return LINES[l].name;}).join(' ')).toLowerCase().indexOf(q)>=0;
+  });
+  const dist=function(id){return S.pos?hav(S.pos.lat,S.pos.lng,STN[id].lat,STN[id].lng):0;};
+  ids.sort(function(a,b){
+    const fa=S.favs.indexOf(a)>=0,fb=S.favs.indexOf(b)>=0;
+    if(!q&&fa!==fb)return fa?-1:1;
+    return S.pos?dist(a)-dist(b):STN[a].label.localeCompare(STN[b].label);
+  });
+  $('#plist').innerHTML=ids.length?ids.map(function(id){
+    return '<button class="item" data-pid="'+id+'">'+dots(id)+'<span class="grow"><b>'+(S.favs.indexOf(id)>=0?'★ ':'')+STN[id].label+'</b><div class="muted">'+STN[id].lines.map(function(l){return LINES[l].name;}).join(' · ')+'</div></span>'+(S.pos?'<span class="muted">'+fmtDist(dist(id))+'</span>':'')+'</button>';
+  }).join(''):'<div class="empty">No station found.</div>';
+}
+
+/* =====================================================================
+   9. ACTIONS
+   ===================================================================== */
+function saveAll(){ls.set('sel',S.sel);ls.set('manual',S.manual);ls.set('from',S.from);ls.set('to',S.to);ls.set('favs',S.favs);ls.set('recents',S.recents);}
+function selectStation(id,manual){S.sel=id;S.manual=!!manual;saveAll();}
+function pushRecent(){
+  if(!S.from||!S.to||S.from===S.to)return;
+  S.recents=S.recents.filter(function(r){return !(r.f===S.from&&r.t===S.to);});
+  S.recents.unshift({f:S.from,t:S.to});S.recents=S.recents.slice(0,8);saveAll();
+}
+function setTab(t){
+  S.tab=t;
+  document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id==='tab-'+t);});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t);});
+  if(t==='route')pushRecent();
+  render();window.scrollTo(0,0);
+}
+let wid=null,lastPos=null;
+function locate(){
+  if(!('geolocation' in navigator)){S.geo='unsupported';render();return;}
+  if(!/^https:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){S.geo='insecure';render();return;}
+  S.geo='wait';render();
+  if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null;}
+  const ok=function(p){
+    const np={lat:p.coords.latitude,lng:p.coords.longitude};
+    S.acc=p.coords.accuracy;S.geo='ok';
+    if(lastPos&&hav(lastPos.lat,lastPos.lng,np.lat,np.lng)<25&&S.pos)return;
+    lastPos=np;S.pos=np;
+    if(!S.manual){const n=nearestOverall();if(n)S.sel=n.id;}
+    if(!$('#picker').classList.contains('on'))render();
+  };
+  const bad=function(e){S.geo=(e&&e.code===1)?'denied':'idle';if(e&&e.code!==1)S.geo='idle';render();};
+  wid=navigator.geolocation.watchPosition(ok,bad,{enableHighAccuracy:true,maximumAge:15000,timeout:20000});
+}
+
+document.addEventListener('click',function(e){
+  const t=e.target.closest('[data-act],[data-tab],[data-pid]');if(!t)return;
+  if(t.dataset.tab){setTab(t.dataset.tab);return;}
+  if(t.dataset.pid){const id=t.dataset.pid,cb=pickCb;closePicker();if(cb)cb(id);return;}
+  const a=t.dataset.act;
+  if(a==='locate'){S.manual=false;lastPos=null;locate();}
+  else if(a==='pick'){selectStation(t.dataset.id,true);if(t.dataset.go)setTab('home');else render();}
+  else if(a==='choose'){openPicker(function(id){selectStation(id,true);render();});}
+  else if(a==='fav'){const i=S.favs.indexOf(S.sel);if(i>=0)S.favs.splice(i,1);else S.favs.unshift(S.sel);saveAll();render();}
+  else if(a==='unfav'){S.favs=S.favs.filter(function(x){return x!==t.dataset.id;});saveAll();render();}
+  else if(a==='from'){S.from=S.sel;saveAll();setTab('route');}
+  else if(a==='to'){S.to=S.sel;saveAll();setTab('route');}
+  else if(a==='rfrom'){openPicker(function(id){S.from=id;saveAll();pushRecent();render();});}
+  else if(a==='rto'){openPicker(function(id){S.to=id;saveAll();pushRecent();render();});}
+  else if(a==='swap'){const x=S.from;S.from=S.to;S.to=x;saveAll();pushRecent();render();}
+  else if(a==='fromnear'){const n=nearestOverall();if(n){S.from=n.id;saveAll();pushRecent();render();}}
+  else if(a==='recent'){const r=S.recents[+t.dataset.i];S.from=r.f;S.to=r.t;saveAll();setTab('route');}
+  else if(a==='clear'){S.recents=[];saveAll();render();}
+});
+$('#pClose').addEventListener('click',closePicker);
+$('#q').addEventListener('input',function(e){drawList(e.target.value);});
+$('#themeBtn').addEventListener('click',function(){S.theme=S.theme==='dark'?'light':'dark';ls.set('theme',S.theme);syncChrome();});
+
+/* =====================================================================
+   10. START
+   ===================================================================== */
+setupPWA();
+render();
+locate();
+setInterval(tickArrivals,10000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tickArrivals();});
+window.__bkk={STN:STN,ARR:ARR,findRoute:findRoute,computeFare:computeFare,arrivals:arrivals,hav:hav}; // debug/test hook
+})();
+</script>
+</body>
+</html>
